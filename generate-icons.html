@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖標生成器</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            background: #f5f7fa;
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 30px;
+        }
+        
+        .preview {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        canvas {
+            border-radius: 20px;
+            margin: 10px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+        }
+        
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏞️ 艾瑞克農地評量工具 - 圖標生成器</h1>
+    
+    <div class="preview">
+        <h3 style="text-align: center; color: #667eea; margin-bottom: 20px;">圖標預覽</h3>
+        <canvas id="canvas192" width="192" height="192"></canvas>
+        <canvas id="canvas512" width="512" height="512"></canvas>
+    </div>
+    
+    <div>
+        <button onclick="downloadIcon(192)">📥 下載 192x192</button>
+        <button onclick="downloadIcon(512)">📥 下載 512x512</button>
+        <button onclick="downloadBoth()">📥 下載全部</button>
+    </div>
+    
+    <div class="instructions">
+        <h3>📋 使用說明</h3>
+        <ol>
+            <li>點擊「下載」按鈕儲存圖標</li>
+            <li>將下載的檔案重新命名為：
+                <ul>
+                    <li><code>icon-192.png</code></li>
+                    <li><code>icon-512.png</code></li>
+                </ul>
+            </li>
+            <li>放到 <code>farmland-app</code> 資料夾內</li>
+            <li>完成！App 圖標就設定好了</li>
+        </ol>
+    </div>
+    
+    <script>
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            const centerX = size / 2;
+            const centerY = size / 2;
+            
+            // 背景漸層
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // 繪製山的形狀
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath();
+            ctx.moveTo(size * 0.1, size * 0.7);
+            ctx.lineTo(size * 0.3, size * 0.3);
+            ctx.lineTo(size * 0.5, size * 0.5);
+            ctx.lineTo(size * 0.7, size * 0.2);
+            ctx.lineTo(size * 0.9, size * 0.7);
+            ctx.closePath();
+            ctx.fill();
+            
+            // 繪製農田線條
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = size * 0.02;
+            for (let i = 1; i <= 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(size * 0.1, size * (0.7 + i * 0.06));
+                ctx.lineTo(size * 0.9, size * (0.7 + i * 0.06));
+                ctx.stroke();
+            }
+            
+            // 繪製評分圖標（打勾符號）
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = size * 0.04;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            ctx.beginPath();
+            ctx.moveTo(size * 0.3, size * 0.55);
+            ctx.lineTo(size * 0.42, size * 0.67);
+            ctx.lineTo(size * 0.7, size * 0.35);
+            ctx.stroke();
+            
+            // 繪製文字（可選）
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size * 0.12}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('農地', centerX, size * 0.88);
+            
+            // 添加邊框
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = size * 0.01;
+            ctx.strokeRect(0, 0, size, size);
+        }
+        
+        // 生成圖標
+        drawIcon(document.getElementById('canvas192'), 192);
+        drawIcon(document.getElementById('canvas512'), 512);
+        
+        // 下載函數
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadBoth() {
+            downloadIcon(192);
+            setTimeout(() => downloadIcon(512), 500);
+        }
+    </script>
+</body>
+</html>
